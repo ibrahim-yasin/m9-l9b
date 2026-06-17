@@ -34,34 +34,15 @@ def canonical_id(label: str, name: str) -> str:
 
 
 def merge_entity(label: str, name: str, extra_props: dict | None = None) -> tuple[str, dict]:
-    """Build a parameterized Cypher MERGE statement for one entity node.
+    extra_props = extra_props or {}
 
-    Returns (cypher_string, params_dict). The caller invokes
-    session.run(cypher_string, **params_dict).
+    node_id = canonical_id(label, name)
 
-    Required behaviour:
-      - The node carries TWO labels: the domain label AND :Entity.
-      - The MERGE key is the canonical id from canonical_id(label, name).
-      - `name` is always set on the node.
-      - Any keys in extra_props are set on the node.
+    set_clauses = ["n.name = $name"] + [f"n.{key} = ${key}" for key in extra_props]
+    set_clause = ", ".join(set_clauses)
 
-    Example expected return for merge_entity("Ingredient", "ginger", {"category": "spice"}):
-      ("MERGE (n:Ingredient:Entity {id: $id}) SET n.name = $name, n.category = $category",
-       {"id": "ingredient:ginger", "name": "ginger", "category": "spice"})
+    cypher = f"MERGE (n:{label}:Entity {{id: $id}}) SET {set_clause}"
 
-    NOTE: the property keys in the SET clause must be a literal Cypher
-    identifier list — do NOT pass property names as parameters, only
-    property VALUES. The id MUST come through a parameter ($id).
-    """
-    # TODO (Identity Mapping):
-    # 1. Compute the canonical id via canonical_id(label, name).
-    # 2. Build the Cypher string with two labels (`:<label>:Entity`),
-    #    the parameterized MERGE on `{id: $id}`, and a SET clause that
-    #    assigns `n.name = $name` plus one `n.<key> = $<key>` clause per
-    #    extra_props key.
-    # 3. Build the params dict including id, name, and every extra_props entry.
-    # 4. Return (cypher, params).
-    raise NotImplementedError(
-        "merge_entity is not yet implemented — see the Identity Discipline section "
-        "of the Reading and complete the TODO."
-    )
+    params = {"id": node_id, "name": name, **extra_props}
+
+    return (cypher, params)
