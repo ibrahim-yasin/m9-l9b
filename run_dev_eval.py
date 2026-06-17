@@ -15,7 +15,6 @@ from neo4j import GraphDatabase
 
 from linker import link, score, GoldSpan
 
-
 URI = os.environ.get("NEO4J_URI", "bolt://localhost:7687")
 USER = os.environ.get("NEO4J_USER", "neo4j")
 PASSWORD = os.environ.get("NEO4J_PASSWORD", "testtest")
